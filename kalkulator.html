@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kalkulator Ilmiah Aksesibel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .calculator {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #000;
+      width: 400px;
+      color: #fff;
+    }
+    label {
+      display: block;
+      margin-top: 10px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: none;
+      font-size: 1em;
+    }
+    input {
+      background: #333;
+      color: #0f0;
+    }
+    select {
+      background: #444;
+      color: #fff;
+    }
+    button {
+      background: #0a74da;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #095bb5;
+    }
+    .result {
+      margin-top: 15px;
+      background: #000;
+      color: #0f0;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 1.2em;
+    }
+    .tutorial {
+      margin-top: 20px;
+      background: #333;
+      padding: 10px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator" role="application" aria-label="Kalkulator Ilmiah">
+    <h2>Kalkulator Ilmiah</h2>
+
+    <label for="num1">Angka pertama:</label>
+    <input id="num1" type="number" aria-label="Angka pertama">
+
+    <label for="num2">Angka kedua (opsional):</label>
+    <input id="num2" type="number" aria-label="Angka kedua">
+
+    <label for="operation">Pilih operasi:</label>
+    <select id="operation" aria-label="Jenis operasi">
+      <option value="add">Tambah (+)</option>
+      <option value="sub">Kurang (-)</option>
+      <option value="mul">Kali (*)</option>
+      <option value="div">Bagi (/)</option>
+      <option value="sin">Sinus</option>
+      <option value="cos">Cosinus</option>
+      <option value="tan">Tangen</option>
+      <option value="sqrt">Akar kuadrat</option>
+      <option value="pow">Pangkat</option>
+      <option value="log">Logaritma basis 10</option>
+      <option value="ln">Logaritma natural</option>
+    </select>
+
+    <label for="outputMode">Tampilkan hasil dalam:</label>
+    <select id="outputMode" aria-label="Mode hasil">
+      <option value="radian">Radian</option>
+      <option value="degree">Derajat</option>
+      <option value="both">Keduanya</option>
+    </select>
+
+    <button onclick="calculate()" aria-label="Hitung hasil">Hitung</button>
+
+    <div id="result" class="result" role="status" aria-live="polite" aria-label="Hasil perhitungan"></div>
+
+    <div class="tutorial" aria-label="Tutorial penggunaan kalkulator">
+      <h3>Tutorial Penggunaan:</h3>
+      <ul>
+        <li><b>Tambah (+)</b>: Masukkan dua angka, pilih "Tambah". Contoh: 2 + 3 = 5.</li>
+        <li><b>Kurang (-)</b>: Masukkan dua angka, pilih "Kurang". Contoh: 10 - 4 = 6.</li>
+        <li><b>Kali (*)</b>: Masukkan dua angka, pilih "Kali". Contoh: 5 × 2 = 10.</li>
+        <li><b>Bagi (/)</b>: Masukkan dua angka, pilih "Bagi". Contoh: 8 ÷ 2 = 4.</li>
+        <li><b>Sin, Cos, Tan</b>: Masukkan angka dalam derajat, pilih fungsi trigonometri. Contoh: sin(90°) = 1.</li>
+        <li><b>Akar kuadrat</b>: Masukkan satu angka, pilih "Akar kuadrat". Contoh: √9 = 3.</li>
+        <li><b>Pangkat</b>: Masukkan angka pertama sebagai basis, angka kedua sebagai eksponen. Contoh: 2^3 = 8.</li>
+        <li><b>Log</b>: Masukkan satu angka, pilih "Log". Contoh: log(100) = 2.</li>
+        <li><b>Ln</b>: Masukkan satu angka, pilih "Ln". Contoh: ln(e) = 1.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function calculate() {
+      const num1 = parseFloat(document.getElementById('num1').value);
+      const num2 = parseFloat(document.getElementById('num2').value);
+      const op = document.getElementById('operation').value;
+      const mode = document.getElementById('outputMode').value;
+      let result, expression;
+
+      // Konversi derajat ↔ radian
+      function toRadians(deg) { return deg * Math.PI / 180; }
+      function toDegrees(rad) { return rad * 180 / Math.PI; }
+
+      switch(op) {
+        case 'add': result = num1 + num2; expression = `${num1} + ${num2}`; break;
+        case 'sub': result = num1 - num2; expression = `${num1} - ${num2}`; break;
+        case 'mul': result = num1 * num2; expression = `${num1} × ${num2}`; break;
+        case 'div': 
+          if (num2 === 0) { result = 'Error (bagi nol)'; expression = `${num1} ÷ ${num2}`; }
+          else { result = num1 / num2; expression = `${num1} ÷ ${num2}`; }
+          break;
+        case 'sin': 
+          let sinVal = Math.sin(toRadians(num1));
+          expression = `sin(${num1}°)`;
+          if (mode === "radian") result = sinVal;
+          else if (mode === "degree") result = toDegrees(sinVal) + "°";
+          else result = `${sinVal} (≈ ${toDegrees(sinVal)}°)`;
+          break;
+        case 'cos': 
+          let cosVal = Math.cos(toRadians(num1));
+          expression = `cos(${num1}°)`;
+          if (mode === "radian") result = cosVal;
+          else if (mode === "degree") result = toDegrees(cosVal) + "°";
+          else result = `${cosVal} (≈ ${toDegrees(cosVal)}°)`;
+          break;
+        case 'tan': 
+          let tanVal = Math.tan(toRadians(num1));
+          expression = `tan(${num1}°)`;
+          if (mode === "radian") result = tanVal;
+          else if (mode === "degree") result = toDegrees(tanVal) + "°";
+          else result = `${tanVal} (≈ ${toDegrees(tanVal)}°)`;
+          break;
+        case 'sqrt': result = Math.sqrt(num1); expression = `√${num1}`; break;
+        case 'pow': result = Math.pow(num1, num2); expression = `${num1} ^ ${num2}`; break;
+        case 'log': result = Math.log10(num1); expression = `log(${num1})`; break;
+        case 'ln': result = Math.log(num1); expression = `ln(${num1})`; break;
+        default: result = 'Operasi tidak dikenal'; expression = '';
+      }
+
+      document.getElementById('result').textContent = expression + " = " + result;
+    }
+  </script>
+</body>
+</html>
